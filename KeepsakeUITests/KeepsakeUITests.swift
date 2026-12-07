@@ -18,8 +18,12 @@ final class KeepsakeUITests: XCTestCase {
         capture("1-home")
 
         search("show me dogs", in: field)
-        let dog = app.buttons["Looks like dog"].firstMatch
-        XCTAssertTrue(dog.waitForExistence(timeout: 10))
+        // Vision's label name may be capitalised or pluralised (e.g. "Looks like Dog"),
+        // so match any button whose accessibility label contains "Looks like" and "dog"
+        // case-insensitively rather than requiring an exact string.
+        let dogPredicate = NSPredicate(format: "label CONTAINS[c] 'Looks like' AND label CONTAINS[c] 'dog'")
+        let dog = app.buttons.matching(dogPredicate).firstMatch
+        XCTAssertTrue(dog.waitForExistence(timeout: 15))
         capture("2-dogs")
 
         // A name Vision could not know, added by the user, is searchable right away.

@@ -52,6 +52,47 @@ final class QueryParserTests: XCTestCase {
         XCTAssertTrue(parser.parse("  ").isEmpty)
         XCTAssertTrue(parser.parse("show me photos").isEmpty)
     }
+    
+    
+    func testLastWeekendQuery() {
+        let query = parser.parse("Show me photos from last weekend")
+
+        XCTAssertEqual(query.terms, [])
+        XCTAssertNotNil(query.dates)
+
+        XCTAssertEqual(
+            start("Show me photos from last weekend"),
+            DateComponents(year: 2026, month: 12, day: 5)
+        )
+
+        XCTAssertEqual(
+            calendar.component(.day, from: query.dates!.end),
+            7
+        )
+    }
+    
+    
+    func testLastWeekendOnASunday() {
+        parser.now = day(2026, 12, 6)
+        XCTAssertEqual(start("last weekend"), DateComponents(year: 2026, month: 11, day: 28))
+    }
+
+    func testSpendIsNotASearchTerm() {
+        XCTAssertEqual(parser.parse("Where did I spend my last weekend?").terms, [])
+    }
+
+    func testLastWeekendPreservesSearchTerms() {
+        let query = parser.parse("Show me photos of dogs from last weekend")
+
+        XCTAssertEqual(query.terms, ["dog"])
+
+        XCTAssertEqual(
+            start("Show me photos of dogs from last weekend"),
+            DateComponents(year: 2026, month: 12, day: 5)
+        )
+    }
+
+
 }
 
 final class SearchEngineTests: XCTestCase {

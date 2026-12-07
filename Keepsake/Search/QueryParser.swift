@@ -19,7 +19,7 @@ struct QueryParser {
         "a", "an", "the", "me", "my", "i", "we", "our", "show", "find", "get", "give", "see", "saw",
         "photo", "picture", "pic", "image", "of", "with", "in", "on", "at", "from", "and", "or",
         "some", "any", "all", "please", "to", "was", "were", "did", "do", "when", "where", "what",
-        "have", "is", "are", "that", "last", "time", "during", "for", "taken", "this",
+        "have", "is", "are", "that", "last", "time", "during", "for", "taken", "this", "spend",
     ]
     private static let months = ["january", "february", "march", "april", "may", "june", "july",
                                  "august", "september", "october", "november", "december"]
@@ -58,6 +58,34 @@ struct QueryParser {
         for i in words.indices {
             let word = words[i]
             let previous = i > 0 ? words[i - 1] : ""
+            
+            // "last weekend" means the most recently completed Saturday and Sunday.
+            if word == "weekend", previous == "last" {
+                words.removeSubrange((i - 1)...i)
+
+                let today = calendar.startOfDay(for: now)
+                let weekday = calendar.component(.weekday, from: today)
+
+                // Sunday = 1, Monday = 2, ..., Saturday = 7.
+                // On Saturday or Sunday, this weekend is not over, so use the one before.
+                let daysBack = weekday == 7 ? 7 : (weekday == 1 ? 8 : weekday)
+
+                guard let saturday = calendar.date(
+                    byAdding: .day,
+                    value: -daysBack,
+                    to: today
+                ),
+                let monday = calendar.date(
+                    byAdding: .day,
+                    value: 2,
+                    to: saturday
+                ) else {
+                    return nil
+                }
+
+                return DateInterval(start: saturday, end: monday)
+            }
+            
             let nextYear = i + 1 < words.count ? Self.year(words[i + 1]) : nil
 
             if word == "today" || word == "yesterday" {

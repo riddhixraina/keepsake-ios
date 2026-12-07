@@ -1,4 +1,5 @@
 import SwiftUI
+import MapKit
 
 struct PhotoDetailView: View {
     let id: String
@@ -16,6 +17,23 @@ struct PhotoDetailView: View {
                 .listRowInsets(EdgeInsets())
             }
             if let record = model.records[id] {
+                if let coordinate = record.coordinate {
+                    Section("Location") {
+                        let region = MapCameraPosition.region(
+                            MKCoordinateRegion(
+                                center: coordinate.clCoordinate,
+                                span: MKCoordinateSpan(latitudeDelta: 0.01, longitudeDelta: 0.01)
+                            )
+                        )
+                        Map(initialPosition: region) {
+                            Marker("Photo location", coordinate: coordinate.clCoordinate)
+                        }
+                        .frame(height: 200)
+                        .clipShape(.rect(cornerRadius: 12))
+                        .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
+                        .allowsHitTesting(false)
+                    }
+                }
                 Section("Your labels") {
                     ForEach(record.personalLabels, id: \.self) { Text($0) }
                         .onDelete { offsets in

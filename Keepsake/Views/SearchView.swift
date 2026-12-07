@@ -14,7 +14,7 @@ struct SearchView: View {
             }
             .navigationTitle("Keepsake")
             .searchable(text: $model.query, placement: .navigationBarDrawer(displayMode: .always),
-                        prompt: "When did I last see a dog?")
+                        prompt: "Photos from last weekend")
             .toolbar {
                 Button(voice.isListening ? "Stop listening" : "Search by voice",
                        systemImage: voice.isListening ? "waveform.circle.fill" : "mic") {

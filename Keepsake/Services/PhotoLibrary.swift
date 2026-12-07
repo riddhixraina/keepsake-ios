@@ -28,4 +28,14 @@ enum PhotoLibrary {
             ) { image, _ in continuation.resume(returning: image) }
         }
     }
+
+    /// Returns the GPS coordinate stored in the photo's EXIF data, or nil if absent.
+    static func coordinate(for id: String) -> PhotoRecord.Coordinate? {
+        guard let asset = PHAsset.fetchAssets(withLocalIdentifiers: [id], options: nil).firstObject,
+              let location = asset.location else { return nil }
+        return PhotoRecord.Coordinate(
+            latitude: location.coordinate.latitude,
+            longitude: location.coordinate.longitude
+        )
+    }
 }

@@ -38,6 +38,9 @@ final class AppModel {
         let assets = PhotoLibrary.allPhotos()
         let ids = Set(assets.map(\.localIdentifier))
         records = records.filter { ids.contains($0.key) }   // forget deleted photos
+        for id in ids where records[id] != nil && records[id]?.coordinate == nil {   // add places to photos read earlier
+            records[id]?.coordinate = PhotoLibrary.coordinate(for: id)
+        }
 
         let new = assets.filter { records[$0.localIdentifier] == nil }
         remaining = new.count
@@ -48,6 +51,7 @@ final class AppModel {
                 do {
                     let seen = try await ImageAnalyzer.analyze(image)
                     records[asset.localIdentifier] = PhotoRecord(id: asset.localIdentifier, date: asset.creationDate,
+                                                                 coordinate: PhotoLibrary.coordinate(for: asset.localIdentifier),
                                                                  labels: seen.labels, text: seen.text)
                 } catch { failures += 1 }
             }

@@ -1,4 +1,5 @@
 import Foundation
+import CoreLocation
 
 /// Everything Keepsake knows about one photo. Built on the phone and never uploaded.
 struct PhotoRecord: Codable, Identifiable, Equatable {
@@ -7,8 +8,19 @@ struct PhotoRecord: Codable, Identifiable, Equatable {
         let confidence: Double
     }
 
+    /// A Codable, Equatable stand-in for CLLocationCoordinate2D.
+    struct Coordinate: Codable, Equatable {
+        let latitude: Double
+        let longitude: Double
+
+        var clCoordinate: CLLocationCoordinate2D {
+            CLLocationCoordinate2D(latitude: latitude, longitude: longitude)
+        }
+    }
+
     let id: String              // PHAsset.localIdentifier
     var date: Date?
+    var coordinate: Coordinate? // GPS location embedded in the photo, if present
     var labels: [Label]         // what Vision sees, e.g. "dog" at 0.93
     var text: String            // words Vision reads in the photo
     var personalLabels: [String] = []   // what the user adds, e.g. "Sam"

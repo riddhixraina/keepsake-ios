@@ -9,7 +9,7 @@ struct KeepsakeApp: App {
         WindowGroup {
             SearchView()
                 .environment(model)
-                .tint(.indigo)
+                .tint(Color(red: 0.45, green: 0.35, blue: 0.75))
                 .onChange(of: phase, initial: true) { _, phase in
                     guard phase == .active, !ProcessInfo.processInfo.isRunningTests else { return }
                     #if DEBUG
