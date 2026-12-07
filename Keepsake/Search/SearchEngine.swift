@@ -45,7 +45,7 @@ struct SearchEngine {
     }
 
     /// The strongest evidence for one word: the user's own label, then what Vision saw,
-    /// then text in the photo, then a word with a close meaning.
+    /// then the place, then text in the photo, then a word with a close meaning.
     private func best(_ term: String, in record: PhotoRecord,
                       cache: inout [String: Double]) -> (score: Double, reason: String)? {
         for label in record.personalLabels where Self.tokens(label).contains(term) {
@@ -54,6 +54,9 @@ struct SearchEngine {
         let seen = record.labels.filter { Self.tokens($0.name).contains(term) }
         if let label = seen.max(by: { $0.confidence < $1.confidence }) {
             return (1 + label.confidence, "Looks like \(label.name)")
+        }
+        if let place = record.place, Self.tokens(place).contains(term) {
+            return (1, "Taken at \(place)")
         }
         if Self.tokens(record.text).contains(term) {
             return (1, "Has the word \u{201C}\(term)\u{201D}")

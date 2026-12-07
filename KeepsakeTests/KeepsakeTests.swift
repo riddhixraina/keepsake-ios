@@ -119,6 +119,13 @@ final class SearchEngineTests: XCTestCase {
         let result = engine.search(ParsedQuery(terms: ["puppy"]), in: [photo("a", ["dog": 0.9])])
         XCTAssertEqual(result.first?.reasons, ["Close to dog"])
     }
+    func testFindsAPhotoByItsPlace() {
+        var tree = photo("tree")
+        tree.place = "Rockefeller Center, New York"
+        let result = engine.search(ParsedQuery(terms: ["rockefeller"]), in: [tree, photo("other")])
+        XCTAssertEqual(result.map(\.id), ["tree"])
+        XCTAssertEqual(result.first?.reasons, ["Taken at Rockefeller Center, New York"])
+    }
     func testPartOfAWordIsNotAMatch() {
         XCTAssertEqual(ids(ParsedQuery(terms: ["cat"]), [photo("a", ["cathedral": 0.9])]), [])
     }

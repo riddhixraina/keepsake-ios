@@ -26,12 +26,18 @@ struct PhotoDetailView: View {
                             )
                         )
                         Map(initialPosition: region) {
-                            Marker("Photo location", coordinate: coordinate.clCoordinate)
+                            Marker(record.place ?? "Photo location", coordinate: coordinate.clCoordinate)
                         }
                         .frame(height: 200)
                         .clipShape(.rect(cornerRadius: 12))
                         .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
                         .allowsHitTesting(false)
+                        if let place = record.place { Text(place) }
+                        Button("Open in Maps", systemImage: "map") {
+                            let place = MKMapItem(placemark: MKPlacemark(coordinate: coordinate.clCoordinate))
+                            place.name = record.place ?? "Photo location"
+                            place.openInMaps()
+                        }
                     }
                 }
                 Section("Your labels") {
@@ -58,6 +64,7 @@ struct PhotoDetailView: View {
         .navigationTitle(model.records[id]?.date?.formatted(date: .abbreviated, time: .omitted) ?? "Photo")
         .navigationBarTitleDisplayMode(.inline)
         .task { image = await PhotoLibrary.image(for: id, side: 1400) }
+        .task { await model.findPlace(for: id) }
     }
 
     private func add(to record: PhotoRecord) {

@@ -1,3 +1,4 @@
+import CoreLocation
 import Photos
 import UIKit
 
@@ -37,5 +38,14 @@ enum PhotoLibrary {
             latitude: location.coordinate.latitude,
             longitude: location.coordinate.longitude
         )
+    }
+
+    /// A landmark or neighborhood plus the city, never a street address. Needs a connection.
+    static func placeName(at coordinate: PhotoRecord.Coordinate) async -> String? {
+        let location = CLLocation(latitude: coordinate.latitude, longitude: coordinate.longitude)
+        guard let found = try? await CLGeocoder().reverseGeocodeLocation(location).first else { return nil }
+        let area = found.areasOfInterest?.first ?? found.subLocality
+        let parts = [area, found.locality].compactMap { $0 }
+        return parts.isEmpty ? nil : parts.reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }.joined(separator: ", ")
     }
 }

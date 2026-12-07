@@ -4,6 +4,9 @@ import Vision
 
 /// Runs Apple's Vision models on the phone: what is in the photo, and what words appear in it.
 enum ImageAnalyzer {
+    /// Raise this when reading improves, so photos read by an older version are read again.
+    static let version = 2
+
     static func analyze(_ image: UIImage) async throws -> (labels: [PhotoRecord.Label], text: String) {
         guard let cgImage = image.cgImage else { return ([], "") }
         let orientation = CGImagePropertyOrientation(image.imageOrientation)
@@ -13,7 +16,7 @@ enum ImageAnalyzer {
             let classify = VNClassifyImageRequest()
             #endif
             let read = VNRecognizeTextRequest()
-            read.recognitionLevel = .fast
+            read.recognitionLevel = .accurate   // .fast garbles signs and decorative lettering
             let handler = VNImageRequestHandler(cgImage: cgImage, orientation: orientation)
             #if targetEnvironment(simulator)
             let labels = try simulatorLabels(handler, read)

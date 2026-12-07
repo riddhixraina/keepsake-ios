@@ -42,17 +42,20 @@ final class AppModel {
             records[id]?.coordinate = PhotoLibrary.coordinate(for: id)
         }
 
-        let new = assets.filter { records[$0.localIdentifier] == nil }
+        let new = assets.filter { records[$0.localIdentifier]?.readerVersion != ImageAnalyzer.version }
         remaining = new.count
         var failures = 0
         for (count, asset) in new.enumerated() {
             if Task.isCancelled { break }
-            if let image = await PhotoLibrary.image(for: asset.localIdentifier, side: 1024) {
+            if let image = await PhotoLibrary.image(for: asset.localIdentifier, side: 2048) {
                 do {
                     let seen = try await ImageAnalyzer.analyze(image)
                     records[asset.localIdentifier] = PhotoRecord(id: asset.localIdentifier, date: asset.creationDate,
                                                                  coordinate: PhotoLibrary.coordinate(for: asset.localIdentifier),
-                                                                 labels: seen.labels, text: seen.text)
+                                                                 place: records[asset.localIdentifier]?.place,
+                                                                 labels: seen.labels, text: seen.text,
+                                                                 personalLabels: records[asset.localIdentifier]?.personalLabels ?? [],
+                                                                 readerVersion: ImageAnalyzer.version)
                 } catch { failures += 1 }
             }
             remaining -= 1
@@ -67,6 +70,16 @@ final class AppModel {
         records[id]?.personalLabels = labels
         runSearch()
         Task { await save() }
+    }
+
+    /// Finds a photo's place name the first time it is opened. Asks Apple only about that one photo,
+    /// so the app never sends out everywhere the user has been.
+    func findPlace(for id: String) async {
+        guard let record = records[id], record.place == nil, let coordinate = record.coordinate,
+              let place = await PhotoLibrary.placeName(at: coordinate) else { return }
+        records[id]?.place = place
+        runSearch()
+        await save()
     }
 
     private func save() async {
